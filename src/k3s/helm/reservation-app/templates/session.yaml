@@ -1,0 +1,67 @@
+---
+#----Deployment----
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: session-deployment
+  namespace: {{ .Values.global.namespace }}
+  labels: 
+    app: session
+spec:
+  replicas: {{ .Values.session.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: session
+  template:
+    metadata:
+      labels:
+        app: session
+    spec:
+      containers:
+        - name: session
+          image: "{{ .Values.session.image.repository }}:{{ .Values.session.image.tag }}"
+          imagePullPolicy: {{ .Values.session.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.session.image.containerPort }}
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: postgres-username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: postgres-password
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-host
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-port 
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-users-db
+
+---
+#----Service----
+apiVersion: v1
+kind: Service
+metadata:
+  name: session-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  type: {{ .Values.session.service.type }}
+  selector:
+    app: session
+  ports:
+    - protocol: TCP
+      port: {{ .Values.session.service.port }}
+      targetPort: {{ .Values.session.image.containerPort }}              

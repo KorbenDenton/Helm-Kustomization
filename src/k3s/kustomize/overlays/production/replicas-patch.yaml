@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-deployment # Важно: имя должно совпадать с именем в базе!
+spec:
+  replicas: 3 # Переопределяем количество реплик
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-service  
+spec:
+  type: NodePort # Переопределяем тип сервиса
+  selector:
+    app: gateway
+  ports:
+    - protocol: TCP
+      port: 8087
+      targetPort: 8087
+      nodePort: 30000 
+      

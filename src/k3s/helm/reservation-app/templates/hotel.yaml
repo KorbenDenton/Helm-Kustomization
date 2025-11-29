@@ -1,0 +1,67 @@
+---
+#----Deployment----
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-deployment
+  namespace: {{ .Values.global.namespace }}
+  labels: 
+    app: hotel
+spec:
+  replicas: {{ .Values.hotel.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: hotel
+  template:
+    metadata:
+      labels:
+        app: hotel
+    spec:
+      containers:
+        - name: hotel
+          image: "{{ .Values.hotel.image.repository }}:{{ .Values.hotel.image.tag }}"
+          imagePullPolicy: {{ .Values.hotel.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.hotel.image.containerPort }}
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: postgres-username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: postgres-password
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-host
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-port 
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-hotels-db
+
+---
+#----Service----
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  type: {{ .Values.hotel.service.type }}
+  selector:
+    app: hotel
+  ports:
+    - protocol: TCP
+      port: {{ .Values.hotel.service.port }}
+      targetPort: {{ .Values.hotel.image.containerPort }}                

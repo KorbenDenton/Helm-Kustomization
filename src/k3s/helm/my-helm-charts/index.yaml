@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  reservation-app:
+  - apiVersion: v2
+    appVersion: "1"
+    created: "2025-11-27T16:01:54.617286756Z"
+    description: chart by laneryel.inc
+    digest: 8de7ab985427b2862d3edece6101b16f6818d2d51106391c3a48bf903b08edc9
+    name: reservation-app
+    type: application
+    urls:
+    - https://KorbenDenton.github.io/my-helm-charts/reservation-app-1.tgz
+    version: "1"
+generated: "2025-11-27T16:01:54.613539004Z"

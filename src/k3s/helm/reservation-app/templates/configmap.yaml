@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-configmap
+  namespace: {{ .Values.global.namespace }}
+data:
+  #хосты и порты
+  postgres-host: postgres
+  postgres-port: "{{ .Values.postgres.image.containerPort }}"
+  rabbit-host: rabbitmq-service
+  rabbit-port: "{{ .Values.rabbitmq.image.containerPort }}"
+  session-host: session-service
+  session-port: "{{ .Values.session.image.containerPort }}"
+  hotel-host: hotel-service
+  hotel-port: "{{ .Values.hotel.image.containerPort }}"
+  booking-host: booking-service
+  booking-port: "{{ .Values.booking.image.containerPort }}"
+  payment-host: payment-service
+  payment-port: "{{ .Values.payment.image.containerPort }}"
+  loyalty-host: loyalty-service
+  loyalty-port: "{{ .Values.loyalty.image.containerPort }}"
+  report-host: report-service
+  report-port: "{{ .Values.report.image.containerPort }}"
+
+  #базы данных для сервисов
+  postgres-users-db: users_db
+  postgres-hotels-db: hotels_db
+  postgres-payments-db: payments_db
+  postgres-balances-db: balances_db
+  postgres-statistics-db: statistics_db
+  postgres-reservations-db: reservations_db

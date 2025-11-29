@@ -1,0 +1,67 @@
+---
+#----Deployment----
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loyalty-deployment
+  namespace: {{ .Values.global.namespace }}
+  labels: 
+    app: loyalty
+spec:
+  replicas: {{ .Values.loyalty.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: loyalty
+  template:
+    metadata:
+      labels:
+        app: loyalty
+    spec:
+      containers:
+        - name: loyalty
+          image: "{{ .Values.loyalty.image.repository }}:{{ .Values.loyalty.image.tag }}"
+          imagePullPolicy: {{ .Values.loyalty.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.loyalty.image.containerPort }}
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: postgres-username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: postgres-password
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-host
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-port 
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-configmap
+                  key: postgres-balances-db
+
+---
+#----Service----
+apiVersion: v1
+kind: Service
+metadata:
+  name: loyalty-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  type: {{ .Values.loyalty.service.type }}
+  selector:
+    app: loyalty
+  ports:
+    - protocol: TCP
+      port: {{ .Values.loyalty.service.port }}
+      targetPort: {{ .Values.loyalty.image.containerPort }}  
